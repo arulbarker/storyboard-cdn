@@ -931,8 +931,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // === end i18n engine ===
 
   // === VERSION & WHAT'S NEW ===
-  window.APP_VERSION = '3.7.9';
+  window.APP_VERSION = '3.7.10';
   window.CHANGELOG = [
+    { version: '3.7.10', date: '2 Des 2026', changes: [
+      { id: 'Di laptop/PC, foto kini bisa langsung diseret dari folder lalu dilepas ke kotak upload (foto produk, foto model, host, brand, background) — kotaknya menyala ungu saat foto siap dilepas. Dulu tulisan "seret gambar ke sini" belum berfungsi',
+        en: 'On laptop/PC, you can now drag photos straight from a folder and drop them onto the upload boxes (product, model, host, brand, background photos) — the box lights up purple when the photo is ready to drop. Before, "drag image here" did not actually work',
+        ms: 'Di komputer riba/PC, foto kini boleh diseret terus dari folder lalu dilepaskan ke kotak muat naik (foto produk, model, hos, jenama, latar) — kotak menyala ungu apabila foto sedia dilepaskan. Dahulu tulisan "seret gambar ke sini" belum berfungsi' },
+    ] },
     { version: '3.7.9', date: '25 Nov 2026', changes: [
       { id: 'Di laptop/PC, jendela pop-up (pilih model, edit prompt, caption, konfirmasi hapus, lihat foto besar, dll) kini bisa ditutup cepat dengan tombol Esc di keyboard — sama seperti klik di luar jendela',
         en: 'On laptop/PC, pop-up windows (pick model, edit prompt, caption, delete confirmation, large photo view, etc.) can now be closed quickly with the Esc key — same as clicking outside the window',
@@ -1998,6 +2003,48 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.closeTopModal()) e.preventDefault();
   });
   // === END UI DIALOGS ===
+
+  // === SERET & LEPAS FOTO ===
+  window.dropZoneInput = function (target) {
+    const zone = target && target.closest ? target.closest('label[for], [data-drop-for]') : null;
+    if (!zone || zone.disabled) return null;
+    const inp = document.getElementById(zone.htmlFor || zone.dataset.dropFor);
+    return (inp && inp.type === 'file' && !inp.disabled) ? { zone, inp } : null;
+  };
+  window.pickDropFiles = function (files, multiple) {
+    const imgs = [].slice.call(files || []).filter(f => /^image\//.test(f.type || '') || /\.(heic|heif)$/i.test(f.name || ''));
+    return multiple ? imgs : imgs.slice(0, 1);
+  };
+  let dropHoverZone = null;
+  const setDropHover = (z) => {
+    if (dropHoverZone === z) return;
+    if (dropHoverZone) dropHoverZone.classList.remove('drop-hover');
+    dropHoverZone = z;
+    if (z) z.classList.add('drop-hover');
+  };
+  const dragHasFiles = (e) => !!(e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], 'Files') >= 0);
+  document.addEventListener('dragover', (e) => {
+    if (!dragHasFiles(e)) return;
+    e.preventDefault();
+    const hit = window.dropZoneInput(e.target);
+    e.dataTransfer.dropEffect = hit ? 'copy' : 'none';
+    setDropHover(hit ? hit.zone : null);
+  });
+  document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) setDropHover(null); });
+  document.addEventListener('drop', (e) => {
+    if (!dragHasFiles(e)) return;
+    e.preventDefault();
+    setDropHover(null);
+    const hit = window.dropZoneInput(e.target);
+    if (!hit) return;
+    const files = window.pickDropFiles(e.dataTransfer.files, hit.inp.multiple);
+    if (!files.length) { window.uiNotify(t('warn.file-unreadable')); return; }
+    const dt = new DataTransfer();
+    files.forEach(f => dt.items.add(f));
+    hit.inp.files = dt.files;
+    hit.inp.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  // === END SERET & LEPAS FOTO ===
 
   // === RIWAYAT HASIL (auto-save hasil generate ke IndexedDB perangkat) ===
   // === HISTORY ENGINE ===
@@ -4207,7 +4254,7 @@ Respond ONLY with a valid JSON array of ${count} objects with keys "title" and "
         <textarea id="${p}-extra-input" rows="3" class="w-full p-4 bg-white border-2 border-gray-200 rounded-xl focus:border-violet-500 transition resize-none" data-i18n-dyn-ph placeholder="${window.escHtml(cfg.extraInput.placeholder || '')}"></textarea>
         ${cfg.extraInput.fromImage ? `
         <input type="file" id="${p}-extra-image-input" accept="image/*" class="hidden">
-        <button type="button" id="${p}-extra-image-btn" class="btn-secondary text-sm font-semibold py-2 px-4 rounded-lg mt-2 w-full flex items-center justify-center"><i class="fas fa-camera mr-2"></i><span data-i18n-dyn>${window.escHtml(cfg.extraInput.imageBtnLabel || 'Ambil ciri dari Foto (kartun/manusia — hasil tetap boneka)')}</span></button>` : ''}
+        <button type="button" id="${p}-extra-image-btn" data-drop-for="${p}-extra-image-input" class="btn-secondary text-sm font-semibold py-2 px-4 rounded-lg mt-2 w-full flex items-center justify-center"><i class="fas fa-camera mr-2"></i><span data-i18n-dyn>${window.escHtml(cfg.extraInput.imageBtnLabel || 'Ambil ciri dari Foto (kartun/manusia — hasil tetap boneka)')}</span></button>` : ''}
         <p class="text-xs text-gray-400 mt-2" data-i18n-dyn>Opsional — kosongkan biar AI berkreasi dari pilihan chip.</p>
       </div>` : '';
 
@@ -5787,7 +5834,7 @@ ON-SCREEN TEXT: none — do NOT add captions or new text (text already in the ba
               <p class="text-xs text-gray-400 mb-3" data-i18n="talk.product-hint">Baju, sepatu, tas, dll — influencer akan memakainya di foto (cocok untuk affiliate).</p>
               <div id="${p}-product-slots" class="grid grid-cols-3 gap-2 mb-3"></div>
               <div class="flex gap-2">
-                <button type="button" id="${p}-product-add-btn" class="btn-secondary flex-1 text-sm font-semibold py-2 px-3 rounded-lg"><i class="fas fa-plus mr-1"></i><span data-i18n="btn.upload-product">Upload Produk</span></button>
+                <button type="button" id="${p}-product-add-btn" data-drop-for="${p}-product-input" class="btn-secondary flex-1 text-sm font-semibold py-2 px-3 rounded-lg"><i class="fas fa-plus mr-1"></i><span data-i18n="btn.upload-product">Upload Produk</span></button>
                 <button type="button" id="${p}-product-library-btn" class="btn-secondary flex-1 text-sm font-semibold py-2 px-3 rounded-lg hidden"><i class="fas fa-box-open mr-1"></i><span data-i18n="btn.pick-product-library">Pustaka Produk</span></button>
               </div>
               <input type="file" id="${p}-product-input" class="hidden" accept="image/png, image/jpeg, image/webp">

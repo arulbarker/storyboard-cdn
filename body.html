@@ -1207,7 +1207,7 @@
               </div>
               <button type="button" id="influencer-generate-btn" class="w-full btn-primary font-bold py-4 px-6 rounded-xl flex items-center justify-center text-lg"><i class="fas fa-wand-magic-sparkles mr-2"></i><span data-i18n="btn.generate.model">Buat Model AI</span></button>
               <div class="flex items-center gap-3 my-3"><div class="flex-1 h-px bg-gray-200"></div><span class="text-xs text-gray-400" data-i18n="field.influencer.or">atau</span><div class="flex-1 h-px bg-gray-200"></div></div>
-              <button type="button" id="influencer-upload-btn" class="w-full btn-secondary font-semibold py-3 px-6 rounded-xl flex items-center justify-center"><i class="fas fa-upload mr-2"></i><span data-i18n="btn.upload-own-photo">Upload Foto Sendiri</span></button>
+              <button type="button" id="influencer-upload-btn" data-drop-for="influencer-upload-input" class="w-full btn-secondary font-semibold py-3 px-6 rounded-xl flex items-center justify-center"><i class="fas fa-upload mr-2"></i><span data-i18n="btn.upload-own-photo">Upload Foto Sendiri</span></button>
               <input type="file" id="influencer-upload-input" accept="image/*" class="hidden">
             </div>
             <div class="lg:col-span-2 space-y-6">
@@ -1258,7 +1258,7 @@
                 <p class="text-xs text-gray-400 mb-3" data-i18n="dp.product-hint">Baju, celana, sepatu, tas, aksesoris, dll — model akan memakai/memegang produk ini di foto.</p>
                 <div id="dailyphoto-product-slots" class="grid grid-cols-3 gap-2 mb-3"></div>
                 <div class="flex gap-2">
-                  <button type="button" id="dailyphoto-product-add-btn" class="btn-secondary flex-1 text-sm font-semibold py-2 px-3 rounded-lg"><i class="fas fa-plus mr-1"></i><span data-i18n="btn.upload-product">Upload Produk</span></button>
+                  <button type="button" id="dailyphoto-product-add-btn" data-drop-for="dailyphoto-product-input" class="btn-secondary flex-1 text-sm font-semibold py-2 px-3 rounded-lg"><i class="fas fa-plus mr-1"></i><span data-i18n="btn.upload-product">Upload Produk</span></button>
                   <button type="button" id="dailyphoto-product-library-btn" class="btn-secondary flex-1 text-sm font-semibold py-2 px-3 rounded-lg hidden"><i class="fas fa-box-open mr-1"></i><span data-i18n="btn.pick-product-library">Pustaka Produk</span></button>
                 </div>
                 <input type="file" id="dailyphoto-product-input" class="hidden" accept="image/png, image/jpeg, image/webp">

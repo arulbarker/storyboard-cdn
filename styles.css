@@ -105,6 +105,7 @@
   /* FEATURE COMPONENTS */
   .file-input-label { border:2px dashed #cbd5e1; border-radius:.9rem; cursor:pointer; background:#f8fafc; transition:.2s; }
   .file-input-label:hover { border-color:var(--brand-blue); background:#f5f3ff; }
+  .drop-hover { border-color:var(--brand-blue) !important; background:#ede9fe !important; box-shadow:0 0 0 3px rgba(109,40,217,.25); }
   .step-num { display:flex; align-items:center; justify-content:center; width:2rem; height:2rem; border-radius:9999px; background:linear-gradient(135deg,var(--brand-blue),var(--brand-blue-dark)); color:#fff; font-weight:700; font-size:.85rem; flex-shrink:0; }
   .ratio-btn { display:flex; align-items:center; gap:.5rem; padding:.75rem; border:2px solid var(--line); border-radius:.75rem; font-weight:600; font-size:.85rem; transition:all .2s; min-height:44px; }
   .ratio-btn:hover { border-color:var(--brand-blue); }
