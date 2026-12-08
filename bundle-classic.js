@@ -180,6 +180,8 @@ document.addEventListener('DOMContentLoaded', () => {
       'err.login.invalid-email': 'Format email tidak valid.',
       'err.login.failed': 'Login gagal. Periksa email atau koneksi lalu coba lagi.',
       'warn.model-required': 'Fitur ini butuh Foto Model — upload foto model dulu ya.',
+      'hint.need-photo': 'Upload foto produk dulu supaya tombol ini aktif.',
+      'hint.need-desc': 'Isi Deskripsi Produk dulu — atau klik AI Generate untuk mengisinya otomatis dari foto.',
       'warn.viral-idea-required': 'Tulis dulu ide proses viralmu ya.',
       'warn.model-name-required': 'Kasih nama modelnya dulu ya.',
       'warn.library-full': 'Pustaka penuh (maksimal 5 model). Hapus salah satu dulu ya.',
@@ -457,6 +459,8 @@ document.addEventListener('DOMContentLoaded', () => {
       'err.login.invalid-email': 'Invalid email format.',
       'err.login.failed': 'Login failed. Check your email or connection and try again.',
       'warn.model-required': 'This feature needs a Model Photo — upload one first.',
+      'hint.need-photo': 'Upload a product photo first to enable this button.',
+      'hint.need-desc': 'Fill in the Product Description first — or click AI Generate to fill it automatically from the photo.',
       'warn.viral-idea-required': 'Write your viral process idea first.',
       'warn.model-name-required': 'Give your model a name first.',
       'warn.library-full': 'Library full (max 5 models). Delete one first.',
@@ -734,6 +738,8 @@ document.addEventListener('DOMContentLoaded', () => {
       'err.login.invalid-email': 'Format e-mel tidak sah.',
       'err.login.failed': 'Log masuk gagal. Semak e-mel atau sambungan dan cuba lagi.',
       'warn.model-required': 'Ciri ini perlukan Foto Model — muat naik foto model dahulu.',
+      'hint.need-photo': 'Muat naik foto produk dahulu supaya butang ini aktif.',
+      'hint.need-desc': 'Isi Penerangan Produk dahulu — atau klik Jana AI untuk mengisinya secara automatik daripada foto.',
       'warn.viral-idea-required': 'Tulis idea proses viral anda dahulu.',
       'warn.model-name-required': 'Beri nama model anda dahulu.',
       'warn.library-full': 'Pustaka penuh (maksimum 5 model). Padam salah satu dahulu.',
@@ -931,8 +937,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // === end i18n engine ===
 
   // === VERSION & WHAT'S NEW ===
-  window.APP_VERSION = '3.7.10';
+  window.APP_VERSION = '3.7.11';
   window.CHANGELOG = [
+    { version: '3.7.11', date: '9 Des 2026', changes: [
+      { id: 'Di 10 menu Review, kini ada petunjuk kecil di bawah tombol Buat yang masih abu-abu: memberi tahu apa yang kurang (foto produk belum diupload, atau Deskripsi Produk belum diisi — bisa pakai AI Generate). Petunjuk hilang sendiri begitu tombol siap diklik',
+        en: 'In the 10 Review menus, a short hint now appears under the greyed-out Create button telling you what is missing (no product photo uploaded yet, or the Product Description is still empty — you can use AI Generate). The hint disappears once the button is ready',
+        ms: 'Dalam 10 menu Review, kini ada petunjuk kecil di bawah butang Cipta yang masih kelabu: memberitahu apa yang kurang (foto produk belum dimuat naik, atau Penerangan Produk belum diisi — boleh guna Jana AI). Petunjuk hilang sendiri apabila butang sedia diklik' },
+    ] },
     { version: '3.7.10', date: '2 Des 2026', changes: [
       { id: 'Di laptop/PC, foto kini bisa langsung diseret dari folder lalu dilepas ke kotak upload (foto produk, foto model, host, brand, background) — kotaknya menyala ungu saat foto siap dilepas. Dulu tulisan "seret gambar ke sini" belum berfungsi',
         en: 'On laptop/PC, you can now drag photos straight from a folder and drop them onto the upload boxes (product, model, host, brand, background photos) — the box lights up purple when the photo is ready to drop. Before, "drag image here" did not actually work',
@@ -1556,6 +1567,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // === Helper HTML-escape (anti-XSS saat inject innerHTML) ===
   window.escHtml = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  };
+
+  window.genHintKey = function (hasPhoto, hasDesc) {
+    if (!hasPhoto) return 'hint.need-photo';
+    if (!hasDesc) return 'hint.need-desc';
+    return '';
   };
 
   // === Helper copy (execCommand — jalan di iframe Canvas yang blokir Clipboard API) ===
@@ -2691,6 +2708,11 @@ Absolutely no text, no words, no letters, no watermark anywhere in the image. ${
     const downloadAllBtn = document.getElementById(`${p}-download-all-btn`);
     const countGrid = document.getElementById(`${p}-count-selection-grid`);
     generateBtn.insertAdjacentHTML('beforebegin', window.naturalToggleHTML(`${p}-natural`));
+    const genHint = document.createElement('p');
+    genHint.id = `${p}-gen-hint`;
+    genHint.className = 'text-sm text-center mt-2';
+    genHint.style.color = 'var(--ink)';
+    generateBtn.insertAdjacentElement('afterend', genHint);
 
     // Lanjutkan Cerita: perpanjang story +1 klip dari scene terakhir (Mode Durasi, maks window.MAX_STORY_CLIPS)
     const continueBtn = document.createElement('button');
@@ -2874,6 +2896,9 @@ Absolutely no text, no words, no letters, no watermark anywhere in the image. ${
     function updateBtn() {
       generateBtn.disabled = images.length === 0 || !descInput.value.trim();
       descBtn.disabled = images.length === 0;
+      const hk = window.genHintKey(images.length > 0, !!descInput.value.trim());
+      if (hk) { genHint.setAttribute('data-i18n', hk); genHint.textContent = t(hk); genHint.classList.remove('hidden'); }
+      else { genHint.removeAttribute('data-i18n'); genHint.textContent = ''; genHint.classList.add('hidden'); }
     }
 
     document.querySelectorAll(`#${p}-ratio-selection .ratio-btn`).forEach(b => b.addEventListener('click', () => {
@@ -3020,6 +3045,7 @@ Absolutely no text, no words, no letters, no watermark anywhere in the image. ${
     }
 
     descInput.addEventListener('input', updateBtn);
+    updateBtn();
 
     descBtn.addEventListener('click', async () => {
       const orig = descBtn.innerHTML;
